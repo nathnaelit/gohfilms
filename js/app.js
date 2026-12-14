@@ -3,16 +3,20 @@ const G=window.GOH, ROOT=document.documentElement.dataset.root||'', PAGE=documen
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TRX=(window.GOH&&GOH.tr)||{};
-const L=(a,e)=>{const t=TRX[e]||[e,e];return `<span class="am">${a}</span><span class="en">${e}</span><span class="fr">${t[0]}</span><span class="de">${t[1]}</span>`};
+const LC=['fr','de','ti','om','so'];
+const L=(a,e)=>{const t=TRX[e]||[];return `<span class="am">${a}</span><span class="en">${e}</span>`+LC.map((c,i)=>`<span class="${c}">${t[i]??e}</span>`).join('')};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const SUB='https://www.youtube.com/@GOHEntertainmentET?sub_confirmation=1';
 const T=G.titles, SH=G.shorts, byId=id=>T.find(t=>t.id===id), bySlug=s=>T.find(t=>t.slug===s);
 const url=t=>`${ROOT}film/${t.slug}/`, img=p=>ROOT+p;
 
 /* language */
-const LANGS=[['am','አማርኛ','አማ'],['en','English','EN'],['fr','Français','FR'],['de','Deutsch','DE']];
-const PH={am:'ፊልም ይፈልጉ… / Search titles',en:'Search titles…',fr:'Rechercher un titre…',de:'Titel suchen …'};
-let lang=store.get('goh-lang','am');if(!LANGS.some(x=>x[0]===lang))lang='am';
+const LANGS=[['am','አማርኛ','አማ'],['en','English','EN'],['fr','Français','FR'],['de','Deutsch','DE'],['ti','ትግርኛ','ትግ',1],['om','Afaan Oromoo','OM',1],['so','Soomaali','SO',1]];
+/* languages marked 1 are drafts awaiting native review: hidden from the menu unless opened with ?lang=xx or ?preview=1 */
+const QS=new URLSearchParams(location.search);if(QS.get('preview')==='1')store.set('goh-preview',1);
+const PH={am:'ፊልም ይፈልጉ… / Search titles',en:'Search titles…',fr:'Rechercher un titre…',de:'Titel suchen …',ti:'ፊልም ድለዩ…',om:'Fiilmii barbaadaa…',so:'Raadi filim…'};
+let lang=store.get('goh-lang','am');const ql=QS.get('lang');if(ql&&LANGS.some(x=>x[0]===ql)){lang=ql;if(LANGS.find(x=>x[0]===ql)[3])store.set('goh-preview',1)}if(!LANGS.some(x=>x[0]===lang))lang='am';
+const showLang=x=>!x[3]||store.get('goh-preview',0)||x[0]===lang;
 const setLang=l=>{lang=l;const h=document.documentElement;h.dataset.lang=l;h.lang=l;const cur=LANGS.find(x=>x[0]===l);
  $$('[data-lang-btn]').forEach(b=>{b.textContent=cur[2]+' ▾';b.setAttribute('aria-haspopup','menu')});
  const q=document.getElementById('q');if(q)q.placeholder=PH[l];store.set('goh-lang',l)};
@@ -23,7 +27,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-lang-btn]');if(!b){closeLM();return}
  if(document.querySelector('.langmenu')){closeLM();return}
  const m=document.createElement('div');m.className='langmenu';m.setAttribute('role','menu');
- m.innerHTML=LANGS.map(([k,n])=>`<button role="menuitem" data-pick-lang="${k}"${k===lang?' aria-current="true"':''} lang="${k}">${n}</button>`).join('');
+ m.innerHTML=LANGS.filter(showLang).map(([k,n])=>`<button role="menuitem" data-pick-lang="${k}"${k===lang?' aria-current="true"':''} lang="${k}">${n}</button>`).join('');
  document.body.append(m);const r=b.getBoundingClientRect();m.style.top=(r.bottom+6)+'px';m.style.right=Math.max(8,innerWidth-r.right)+'px'});
 const hdr=$('#hdr');if(hdr)addEventListener('scroll',()=>hdr.classList.toggle('solid',scrollY>40),{passive:true});
 
