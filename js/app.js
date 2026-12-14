@@ -152,7 +152,7 @@ if(PAGE==='kids'){const K=G.kids;
  const fs=()=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen&&!matchMedia('(display-mode: standalone)').matches)d.requestFullscreen().catch(()=>{});removeEventListener('pointerdown',fs)};
  addEventListener('pointerdown',fs,{once:true});
  const safe=K.videos.filter(v=>['all','pg'].includes(v.rating));
- if(!safe.length){$('#kids').innerHTML=`<div class="kcards">${K.cats.map(c=>`<${c.id==='fidel'?'a href="#fidellie"':'div'} class="kcard" style="--c:${c.color}"><span class="ico">${c.icon}</span><b>${L(c.am,c.en)}</b><em>${c.id==='fidel'?'Fidellie app ›':L('በቅርቡ!','Coming soon!')}</em></${c.id==='fidel'?'a':'div'}>`).join('')}</div>`}
+ if(!safe.length){$('#kids').innerHTML=`<div class="kcards">${K.cats.map(c=>`<${c.id==='fidel'?'a href="https://fidellielearn.com" target="_blank" rel="noopener"':'div'} class="kcard" style="--c:${c.color}"><span class="ico">${c.icon}</span><b>${L(c.am,c.en)}</b><em>${c.id==='fidel'?'Fidellie app ›':L('በቅርቡ!','Coming soon!')}</em></${c.id==='fidel'?'a':'div'}>`).join('')}</div>`}
  else $('#kids').innerHTML=K.cats.map(c=>{const vs=safe.filter(v=>v.cat===c.id);if(!vs.length)return '';
   return `<section class="kcat" style="--c:${c.color}"><h2><span class="ico">${c.icon}</span>${L(c.am,c.en)}</h2><div class="kgrid">${vs.map(v=>`<button class="ktile" style="--c:${c.color};background-image:url('https://i.ytimg.com/vi/${v.id}/hqdefault.jpg')" data-kplay="${v.id}" aria-label="${esc(v.am)}">${rate(v)}<div class="cap"><b>${esc(v.am)}</b><small>${esc(v.en)}</small></div></button>`).join('')}</div></section>`}).join('');
  document.addEventListener('click',e=>{const k=e.target.closest('[data-kplay]');if(!k)return;const m=modal('kplayM','kplayer');
