@@ -4,6 +4,8 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TRX=(window.GOH&&GOH.tr)||{};
 const LC=['fr','de','ti','om','so'];
+const TE=e=>{const t=TRX[e]||[];return `<span class="t-en">${e}</span>`+LC.map((c,i)=>`<span class="${c}">${t[i]??e}</span>`).join('')};
+const BADGE=b=>{const [a,e]=String(b).split(' · ');return e?`${esc(a)} · ${TE(esc(e))}`:esc(b)};
 const L=(a,e)=>{const t=TRX[e]||[];return `<span class="am">${a}</span><span class="en">${e}</span>`+LC.map((c,i)=>`<span class="${c}">${t[i]??e}</span>`).join('')};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const SUB='https://www.youtube.com/@GOHEntertainmentET?sub_confirmation=1';
@@ -75,8 +77,8 @@ const paintList=(b,s)=>{b.classList.toggle('on',inList(s));b.innerHTML=inList(s)
 const rate=(t,big)=>{const r=t.rating&&G.ratings[t.rating];if(!r)return t.rating===null?`<span class="rate${big?' big':''}" style="--c:#7d8496">NR</span>`:'';return `<span class="rate${big?' big':''}" style="--c:${r.color}">${r.am===r.en?r.am:L(r.am,r.en)}</span>`};
 /* tiles */
 const meta=t=>[t.min?t.min+' min':'',t.type==='soon'?L('በቅርቡ','Soon'):''].filter(Boolean).join(' · ');
-const tile=(t,tall)=>`<a class="tile" href="${url(t)}" style="background-image:url('${img(tall?(t.poster||t.img):t.img)}')" aria-label="${esc(t.am)} — ${esc(t.en)}">${t.badge?`<span class="tag">${esc(t.badge)}</span>`:''}${t.type==='film'?'<span class="pl">▶</span>':''}${rate(t)}<div class="cap"><b>${esc(t.am)}</b><span>${esc(t.en)}${t.min?' · '+t.min+' min':''}</span></div>${t.type==='film'&&prog[t.id]?'<div class="bar"><i style="width:35%"></i></div>':''}</a>`;
-const shortTile=s=>`<a class="tile" href="${ROOT}shorts/#${s.id}" style="background-image:url('https://i.ytimg.com/vi/${s.id}/oar2.jpg'),linear-gradient(160deg,#ff7a1a,#3a1a10)" aria-label="${esc(s.am)}"><span class="pl">▶</span><div class="cap"><b>${esc(s.am)}</b><span>${esc(s.en)}</span></div></a>`;
+const tile=(t,tall)=>`<a class="tile" href="${url(t)}" style="background-image:url('${img(tall?(t.poster||t.img):t.img)}')" aria-label="${esc(t.am)} — ${esc(t.en)}">${t.badge?`<span class="tag">${BADGE(t.badge)}</span>`:''}${t.type==='film'?'<span class="pl">▶</span>':''}${rate(t)}<div class="cap"><b>${esc(t.am)}</b><span>${esc(t.en)}${t.min?' · '+t.min+' min':''}</span></div>${t.type==='film'&&prog[t.id]?'<div class="bar"><i style="width:35%"></i></div>':''}</a>`;
+const shortTile=s=>`<a class="tile" href="${ROOT}shorts/#${s.id}" style="background-image:url('https://i.ytimg.com/vi/${s.id}/oar2.jpg'),linear-gradient(160deg,#ff7a1a,#3a1a10)" aria-label="${esc(s.am)}"><span class="pl">▶</span><div class="cap"><b>${esc(s.am)}</b><span>${TE(esc(s.en))}</span></div></a>`;
 const row=(id,h,kind,html,sm,more)=>`<section class="row ${kind}" id="row-${id}"><h2 class="px">${h}${sm?`<small>${sm}</small>`:''}${more||''}</h2><div class="rowwrap"><button class="arrow l" data-scroll="-1" aria-label="Previous">‹</button><div class="track px">${html}</div><button class="arrow r" data-scroll="1" aria-label="Next">›</button></div></section>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-scroll]');if(b){const tr=b.parentElement.querySelector('.track');tr.scrollBy({left:tr.clientWidth*.85*b.dataset.scroll,behavior:'smooth'})}
  const p=e.target.closest('[data-play]');if(p){e.preventDefault();play(p.dataset.play,p.dataset.vert)}
@@ -96,7 +98,7 @@ function closeSearch(){if(sm){sm.classList.remove('open');if(!$('.modal.open'))d
 if(sm){const run=()=>{const s=q.value.trim().toLowerCase();
   const hits=T.filter(t=>t.type!=='trailer'&&(!s||(t.am+' '+t.en+' '+t.genre.join(' ')+' '+(t.tags||[]).join(' ')).toLowerCase().includes(s)));
   const sh=SH.filter(x=>s&&(x.am+' '+x.en).toLowerCase().includes(s));
-  $('#results').innerHTML=hits.map(t=>tile(t)).join('')+sh.map(x=>`<a class="tile" href="${ROOT}shorts/#${x.id}" style="background-image:url('https://i.ytimg.com/vi/${x.id}/oar2.jpg'),linear-gradient(160deg,#ff7a1a,#3a1a10)"><div class="cap"><b>${esc(x.am)}</b><span>Short · ${esc(x.en)}</span></div></a>`).join('')||`<p style="color:var(--mute)">${L('ምንም አልተገኘም','No results')}</p>`};
+  $('#results').innerHTML=hits.map(t=>tile(t)).join('')+sh.map(x=>`<a class="tile" href="${ROOT}shorts/#${x.id}" style="background-image:url('https://i.ytimg.com/vi/${x.id}/oar2.jpg'),linear-gradient(160deg,#ff7a1a,#3a1a10)"><div class="cap"><b>${esc(x.am)}</b><span>${TE('Short')} · ${TE(esc(x.en))}</span></div></a>`).join('')||`<p style="color:var(--mute)">${L('ምንም አልተገኘም','No results')}</p>`};
  $$('[data-search]').forEach(b=>b.onclick=e=>{e.preventDefault();sm.classList.add('open');document.body.style.overflow='hidden';q.value='';run();setTimeout(()=>q.focus(),50)});
  $('#closeSearch').onclick=closeSearch;q.oninput=run;
  document.addEventListener('keydown',e=>{if(e.key==='/'&&!sm.classList.contains('open')&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('[data-search]').click()}})}
@@ -127,7 +129,7 @@ if(PAGE==='home'){
  const fam=T.filter(t=>t.type!=='trailer'&&['all','pg'].includes(t.rating));
  if(fam.length)R.push(row('family',L('ለቤተሰብ ሁሉ','Watch with the whole family'),'wide',fam.map(t=>tile(t)).join(''),`<a href="${ROOT}ratings/" style="color:var(--mute)">${L('የዕድሜ ደረጃዎች','Age ratings')}</a>`));
  G.collections.forEach(c=>{const items=c.slugs.map(bySlug).filter(Boolean);if(items.length)R.push(row(c.id,L(c.am,c.en),'wide',items.map(t=>tile(t)).join('')))});
- R.push(row('trailers',L('ትሬለሮችና ቅንጭቦች','Trailers & clips'),'wide',T.filter(t=>t.trailer||t.type==='trailer').map(t=>`<button class="tile" style="background-image:url('${img(t.clipImg||t.img)}')" data-play="${t.trailer||t.id}" aria-label="${esc(t.am)}"><span class="pl">▶</span><div class="cap"><b>${esc(t.am)}</b><span>${t.type==='trailer'?esc(t.en):L('ትሬለር','Trailer')}</span></div></button>`).join('')));
+ R.push(row('trailers',L('ትሬለሮችና ቅንጭቦች','Trailers & clips'),'wide',T.filter(t=>t.trailer||t.type==='trailer').map(t=>`<button class="tile" style="background-image:url('${img(t.clipImg||t.img)}')" data-play="${t.trailer||t.id}" aria-label="${esc(t.am)}"><span class="pl">▶</span><div class="cap"><b>${esc(t.am)}</b><span>${t.type==='trailer'?TE(esc(t.en)):L('ትሬለር','Trailer')}</span></div></button>`).join('')));
  R.push(row('all',L('ሁሉም የጎህ ስራዎች','All of GOH'),'tall',T.filter(t=>t.type!=='trailer').map(t=>tile(t,1)).join('')));
  $('#rows').innerHTML=R.join('');
  $$('#rows [data-countdown]').forEach(el=>countdown(el,el.dataset.countdown));
@@ -144,7 +146,7 @@ if(PAGE==='film'){const t=bySlug(document.body.dataset.slug);
 if(PAGE==='shorts'){const main=$('#feed');
  const order=[...SH];const start=location.hash.slice(1);const k=order.findIndex(s=>s.id===start);if(k>0)order.unshift(...order.splice(k,1));
  main.innerHTML=order.map(s=>{const f=bySlug(s.film);return `<section class="slide" data-id="${s.id}"><div class="vid" style="background-image:url('https://i.ytimg.com/vi/${s.id}/oar2.jpg')"><button class="tap" aria-label="Play"><span>▶</span></button>
- <div class="over"><b>${esc(s.am)}</b><small>${esc(s.en)}</small><br>${f?`<a class="full" href="${url(f)}">🎬 ${L('ሙሉ ፊልሙን ይመልከቱ','Watch the full movie')}</a>`:`<a class="full" href="${ROOT}#row-films">🎬 ${L('ሙሉ ፊልሞች','Full movies')}</a>`}</div>
+ <div class="over"><b>${esc(s.am)}</b><small>${TE(esc(s.en))}</small><br>${f?`<a class="full" href="${url(f)}">🎬 ${L('ሙሉ ፊልሙን ይመልከቱ','Watch the full movie')}</a>`:`<a class="full" href="${ROOT}#row-films">🎬 ${L('ሙሉ ፊልሞች','Full movies')}</a>`}</div>
  <div class="side"><a href="${SUB}" aria-label="Subscribe" title="Subscribe">🔔</a><button data-share-short="${s.id}" aria-label="Share">↗</button><a href="https://www.youtube.com/shorts/${s.id}" target="_blank" rel="noopener" aria-label="Open on YouTube" title="YouTube">▶</a></div></div></section>`}).join('');
  let cur=null;const load=(sl,auto)=>{const v=sl.querySelector('.vid');if(v.querySelector('iframe'))return;v.querySelector('.tap').remove();
   const f=document.createElement('iframe');f.src=embed(sl.dataset.id,!auto)+'&loop=1&playlist='+sl.dataset.id;f.allow='autoplay; encrypted-media; fullscreen';f.title='GOH Short';v.prepend(f)};

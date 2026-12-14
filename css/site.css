@@ -13,6 +13,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .am{display:inline}.en,.fr,.de,.ti,.om,.so{display:none}
 html:not([data-lang=am]) .am{display:none}
+.t-en{display:inline}html:is([data-lang=fr],[data-lang=de],[data-lang=ti],[data-lang=om],[data-lang=so]) .t-en{display:none}
 html[data-lang=en] .en,html[data-lang=fr] .fr,html[data-lang=de] .de,html[data-lang=ti] .ti,html[data-lang=om] .om,html[data-lang=so] .so{display:inline}
 .langmenu{position:fixed;z-index:120;background:#141722;border:1px solid #ffffff22;border-radius:12px;padding:6px;box-shadow:0 12px 40px #000a;display:flex;flex-direction:column;min-width:160px}
 .langmenu button{background:none;border:0;color:#fff;text-align:left;padding:10px 12px;border-radius:8px;font:inherit;font-weight:600;min-height:42px;cursor:pointer}
