@@ -110,7 +110,7 @@ if(PAGE==='home'){
  const bill=i=>{fi=i;const f=feats[i];$('#billBg').style.backgroundImage=`url('${img(f.hero||f.img)}')`;
   $('#billIn').innerHTML=`<div class="badge"><i>G</i>${f.type==='film'?L('ሙሉ ፊልም','FILM'):L('በቅርቡ','COMING SOON')}</div>
   <h1>${esc(f.am)}</h1><div class="sub">${esc(f.en)}</div>
-  <div class="meta"><span class="match">${f.type==='film'?L('አዲስ','New'):L('በቅርቡ','Soon')}</span>${rate(f)}<span>${f.year}</span>${f.min?`<span>${f.min} min</span>`:''}<span class="hd">HD</span><span>${L('የእንግሊዝኛ ትርጉም','English subtitles')}</span><span>${L(f.genre[0],f.genre[1])}</span></div>
+  <div class="meta"><span class="match">${f.type==='film'?L('አዲስ','New'):L('በቅርቡ','Soon')}</span>${rate(f)}<span>${f.year}</span>${f.min?`<span>${f.min} min</span>`:''}<span class="hd">HD</span><span>${f.subs===false?L('አማርኛ','Amharic'):L('የእንግሊዝኛ ትርጉም','English subtitles')}</span><span>${L(f.genre[0],f.genre[1])}</span></div>
   <p>${L(esc(f.dam),esc(f.den))}</p>
   <div class="ctas">${f.id?`<button class="btn play" data-play="${f.id}">▶ ${f.type==='film'?L('አጫውት','Play'):L('ትሬለር','Trailer')}</button>`:''}<a class="btn info" href="${url(f)}">ⓘ ${L('ተጨማሪ','More info')}</a></div>`;
   $('#dots').innerHTML=feats.map((_,k)=>`<button aria-label="Feature ${k+1}" class="${k===i?'on':''}" data-dot="${k}"></button>`).join('');
